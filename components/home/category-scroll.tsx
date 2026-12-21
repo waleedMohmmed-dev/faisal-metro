@@ -2,35 +2,24 @@
 
 import { useRef, useState, type MouseEvent, type TouchEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { categories } from "@/data/categories";
 import { getProductsByCategory } from "@/data/products";
 
-const categoryIcons: Record<string, string> = {
-  offers: "🎁",
-  "fruits-vegetables": "🍎",
-  bakery: "🥐",
-  "meat-poultry-seafood": "🍗",
-  "ready-to-eat": "🍱",
-  "dairy-eggs": "🧀",
-  "fresh-food": "🥗",
-  beverages: "🥤",
-  "ice-cream": "🍦",
-  "snacks-chocolate": "🍫",
-  milk: "🥛",
-  "frozen-food": "🧊",
-  "health-beauty": "🧴",
-  cleaning: "🧼",
-  cooking: "🥫",
-  "coffee-tea": "☕",
-  household: "🧹",
-  disposable: "🥡",
-  canned: "🥫",
-  breakfast: "🥣",
-  kids: "🍼",
-  "personal-care": "🧴",
-  protein: "🥗",
-  spices: "🍯",
+const categoryImages: Record<string, string> = {
+  offers: "/images/products/juhayna-milk-full.png",
+  "fruits-vegetables": "/images/products/apple.png",
+  bakery: "/images/products/edita-bake-rolz.png",
+  "meat-poultry-seafood": "/images/products/chicken.png",
+  "ready-to-eat": "/images/products/edita-molto-xxl.png",
+  "dairy-eggs": "/images/products/juhayna-yogurt-plain.png",
+  "fresh-food": "/images/products/cucumber.png",
+  beverages: "/images/products/almarai-juice-mango.png",
+  "ice-cream": "/images/products/edita-freska-vanilla.png",
+  "snacks-chocolate": "/images/products/edita-twinkies.png",
+  milk: "/images/products/almarai-milk-fresh.png",
+  "frozen-food": "/images/products/potato.png",
 };
 
 export function CategoryScroll() {
@@ -132,22 +121,37 @@ export function CategoryScroll() {
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
           >
-            {availableCategories.map((category) => (
-              <Link
-                key={category.id}
-                href={`/categories/${category.slug}`}
-                className="flex-shrink-0 snap-start"
-              >
-                <div className="flex flex-col items-center">
-                  <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl bg-soft-gray text-5xl sm:h-32 sm:w-32 sm:text-6xl">
-                    <span aria-hidden="true">{categoryIcons[category.slug] ?? "🛒"}</span>
+            {availableCategories.map((category) => {
+              const image =
+                categoryImages[category.slug] ??
+                getProductsByCategory(category.id).find((product) => product.image)
+                  ?.image;
+
+              return (
+                <Link
+                  key={category.id}
+                  href={`/categories/${category.slug}`}
+                  className="flex-shrink-0 snap-start"
+                >
+                  <div className="flex flex-col items-center">
+                    <div className="relative h-24 w-24 overflow-hidden rounded-xl bg-soft-gray sm:h-32 sm:w-32">
+                      {image && (
+                        <Image
+                          src={image}
+                          alt=""
+                          fill
+                          sizes="(min-width: 640px) 128px, 96px"
+                          className="object-contain p-3 sm:p-4"
+                        />
+                      )}
+                    </div>
+                    <span className="mt-2 text-center text-xs font-bold text-navy sm:text-sm">
+                      {category.name}
+                    </span>
                   </div>
-                  <span className="mt-2 text-center text-xs font-bold text-navy sm:text-sm">
-                    {category.name}
-                  </span>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         </div>
       </div>
