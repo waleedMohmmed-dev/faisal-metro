@@ -26,12 +26,12 @@ export function BrandSection() {
       <div className="mx-auto max-w-7xl px-4">
         <div className="flex flex-col items-center text-center">
           <Image
-            src="/images/logo/logo.svg"
+            src="/images/logo/logo_market.jfif"
             alt={siteInfo.brandFull}
-            width={80}
-            height={80}
-            sizes="80px"
-            className="mb-4 h-20 w-20 rounded-full bg-white p-1 shadow-md"
+            width={128}
+            height={128}
+            sizes="128px"
+            className="mb-4 h-28 w-28 rounded-full bg-white object-contain shadow-md"
           />
           <h2 className="mb-2 text-2xl font-extrabold text-navy md:text-3xl">
             {siteInfo.brandFull}

@@ -16,12 +16,12 @@ export function Footer() {
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <Image
-                src="/images/logo/logo.svg"
+                src="/images/logo/logo_market.jfif"
                 alt={siteInfo.brandFull}
-                width={56}
-                height={56}
-                sizes="56px"
-                className="h-14 w-14 rounded-full bg-white p-1"
+                width={96}
+                height={96}
+                sizes="(min-width: 640px) 96px, 64px"
+                className="h-16 w-16 shrink-0 rounded-full bg-white object-contain sm:h-24 sm:w-24"
               />
               <div>
                 <p className="text-lg font-extrabold">{siteInfo.brandFull}</p>
