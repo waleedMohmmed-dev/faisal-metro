@@ -1,0 +1,120 @@
+import Link from "next/link";
+import Image from "next/image";
+import { Phone, MapPin, Clock, ExternalLink, MessageCircle } from "lucide-react";
+import { siteInfo } from "@/data/site-info";
+import { categories } from "@/data/categories";
+
+const CURRENT_YEAR = "2026";
+
+export function Footer() {
+  const mainCategories = categories.slice(0, 6);
+
+  return (
+    <footer className="mt-auto bg-navy text-white">
+      <div className="mx-auto max-w-7xl px-4 py-10">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <Image
+                src="/images/logo/logo.svg"
+                alt={siteInfo.brandFull}
+                width={56}
+                height={56}
+                sizes="56px"
+                className="h-14 w-14 rounded-full bg-white p-1"
+              />
+              <div>
+                <p className="text-lg font-extrabold">{siteInfo.brandFull}</p>
+                <p className="text-xs text-white/70">سوبر ماركت</p>
+              </div>
+            </div>
+            <p className="text-sm leading-relaxed text-white/80">
+              {siteInfo.description}
+            </p>
+          </div>
+
+          <div>
+            <h3 className="mb-4 text-base font-bold">روابط سريعة</h3>
+            <ul className="space-y-2 text-sm text-white/80">
+              <li><Link href="/" className="hover:text-white">الرئيسية</Link></li>
+              <li><Link href="/categories/offers" className="hover:text-white">العروض</Link></li>
+              <li><Link href="/search" className="hover:text-white">البحث</Link></li>
+              <li><Link href="/cart" className="hover:text-white">سلة التسوق</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="mb-4 text-base font-bold">الفئات الرئيسية</h3>
+            <ul className="space-y-2 text-sm text-white/80">
+              {mainCategories.map((c) => (
+                <li key={c.id}>
+                  <Link
+                    href={`/categories/${c.slug}`}
+                    className="hover:text-white"
+                  >
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-3 text-sm text-white/80">
+            <h3 className="mb-4 text-base font-bold text-white">تواصل معنا</h3>
+            <div className="flex items-start gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-white/70" />
+              <span>{siteInfo.address}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Phone className="h-4 w-4 shrink-0 text-white/70" />
+              <a href={`tel:${siteInfo.landline}`} className="hover:text-white" dir="ltr">
+                {siteInfo.landline}
+              </a>
+            </div>
+            <div className="flex items-center gap-2">
+              <MessageCircle className="h-4 w-4 shrink-0 text-white/70" />
+              <a
+                href={`https://wa.me/20${siteInfo.whatsappPrimary.slice(1)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white"
+                dir="ltr"
+              >
+                {siteInfo.whatsappPrimary}
+              </a>
+            </div>
+            <div className="flex items-center gap-2">
+              <MessageCircle className="h-4 w-4 shrink-0 text-white/70" />
+              <a
+                href={`https://wa.me/20${siteInfo.whatsappSecondary.slice(1)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white"
+                dir="ltr"
+              >
+                {siteInfo.whatsappSecondary}
+              </a>
+            </div>
+            <div className="flex items-center gap-2">
+              <Clock className="h-4 w-4 shrink-0 text-white/70" />
+              <span>{siteInfo.workingHours}</span>
+            </div>
+            <a
+              href={siteInfo.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-sm hover:bg-white/20"
+            >
+              <ExternalLink className="h-4 w-4" />
+              صفحة الفيسبوك
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-8 border-t border-white/15 pt-6 text-center text-xs text-white/60">
+          © {CURRENT_YEAR} {siteInfo.brandFull}. جميع الحقوق محفوظة.
+        </div>
+      </div>
+    </footer>
+  );
+}

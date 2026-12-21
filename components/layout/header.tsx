@@ -1,0 +1,50 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { Search, ShoppingCart } from "lucide-react";
+import { useCart } from "@/context/cart-context";
+
+export function Header() {
+  const router = useRouter();
+  const { itemCount } = useCart();
+  const [query, setQuery] = useState("");
+
+  const handleSearch = (event: FormEvent) => {
+    event.preventDefault();
+    const value = query.trim();
+    router.push(value ? `/search?q=${encodeURIComponent(value)}` : "/search");
+  };
+
+  return (
+    <header className="sticky top-0 z-40 bg-white">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-5">
+        <form onSubmit={handleSearch} className="relative flex-1">
+          <Search className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#777777]" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="ابحث في مترو ماركت"
+            className="h-12 w-full rounded-full border-2 border-border-gray bg-soft-gray pr-12 pl-4 text-right text-base text-navy placeholder:text-brand-gray shadow-[0_1px_2px_rgba(0,0,0,0.04)] focus:border-navy focus:bg-white focus:outline-none sm:text-sm"
+            aria-label="ابحث في مترو ماركت"
+          />
+        </form>
+
+        <Link
+          href="/cart"
+          className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-border-gray bg-white text-navy"
+          aria-label="السلة"
+        >
+          <ShoppingCart className="h-5 w-5" />
+          {itemCount > 0 && (
+            <span className="absolute -left-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-navy px-1 text-xs font-bold text-white">
+              {itemCount}
+            </span>
+          )}
+        </Link>
+      </div>
+    </header>
+  );
+}

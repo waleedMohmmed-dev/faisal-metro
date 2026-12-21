@@ -1,0 +1,26 @@
+<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مترو الفيصل">
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1261B9"/>
+      <stop offset="100%" stop-color="#03327D"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="url(#ring)"/>
+  <circle cx="100" cy="100" r="88" fill="#ffffff"/>
+  <circle cx="100" cy="100" r="86" fill="none" stroke="#686868" stroke-width="1" opacity="0.4"/>
+  <!-- M letter -->
+  <path d="M55 110 L55 55 L85 85 L115 55 L145 55 L145 110" fill="none" stroke="#03327D" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Shopping cart -->
+  <g transform="translate(108,72)">
+    <path d="M2 4 L8 4 L14 32 L40 32 L44 16 L16 16" fill="none" stroke="#03327D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="20" cy="38" r="4" fill="#03327D"/>
+    <circle cx="34" cy="38" r="4" fill="#03327D"/>
+  </g>
+  <!-- Train hint -->
+  <path d="M55 120 Q100 100 145 120" fill="none" stroke="#686868" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+  <!-- Arabic text -->
+  <text x="100" y="162" text-anchor="middle" font-family="Tajawal, Arial, sans-serif" font-size="32" font-weight="800" fill="#03327D">مترو فيصل</text>
+  <line x1="58" y1="172" x2="82" y2="172" stroke="#686868" stroke-width="2"/>
+  <line x1="118" y1="172" x2="142" y2="172" stroke="#686868" stroke-width="2"/>
+  <text x="100" y="186" text-anchor="middle" font-family="Tajawal, Arial, sans-serif" font-size="14" font-weight="600" fill="#686868">سوبر ماركت</text>
+</svg>
