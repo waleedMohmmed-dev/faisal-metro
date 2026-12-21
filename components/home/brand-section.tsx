@@ -26,7 +26,7 @@ export function BrandSection() {
       <div className="mx-auto max-w-7xl px-4">
         <div className="flex flex-col items-center text-center">
           <Image
-            src="/images/logo/logo_market.jfif"
+            src="/images/logo/logo_market.jpg"
             alt={siteInfo.brandFull}
             width={128}
             height={128}

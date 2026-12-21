@@ -16,7 +16,7 @@ export function Footer() {
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <Image
-                src="/images/logo/logo_market.jfif"
+                src="/images/logo/logo_market.jpg"
                 alt={siteInfo.brandFull}
                 width={96}
                 height={96}

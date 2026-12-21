@@ -24,7 +24,7 @@ export function Header() {
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-5">
         <Link href="/" className="shrink-0">
           <Image
-            src="/images/logo/logo_market.jfif"
+            src="/images/logo/logo_market.jpg"
             alt={siteInfo.brandFull}
             width={64}
             height={64}
