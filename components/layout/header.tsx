@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import { Search, ShoppingCart } from "lucide-react";
 import { useCart } from "@/context/cart-context";
+import { siteInfo } from "@/data/site-info";
 
 export function Header() {
   const router = useRouter();
@@ -20,6 +22,17 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 bg-white">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-5">
+        <Link href="/" className="shrink-0">
+          <Image
+            src="/images/logo/logo_market.jfif"
+            alt={siteInfo.brandFull}
+            width={64}
+            height={64}
+            sizes="(min-width: 640px) 64px, 56px"
+            className="h-14 w-14 object-contain sm:h-16 sm:w-16"
+          />
+        </Link>
+
         <form onSubmit={handleSearch} className="relative flex-1">
           <Search className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#777777]" />
           <input
