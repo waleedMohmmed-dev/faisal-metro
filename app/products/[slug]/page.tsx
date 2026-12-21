@@ -24,11 +24,15 @@ export async function generateMetadata({
   return {
     title: product.name,
     description: product.description,
-    openGraph: {
-      title: product.name,
-      description: product.description,
-      images: [product.image],
-    },
+    ...(product.image
+      ? {
+          openGraph: {
+            title: product.name,
+            description: product.description,
+            images: [product.image],
+          },
+        }
+      : {}),
   };
 }
 
