@@ -7,13 +7,14 @@ interface ProductSectionProps {
   title: string;
   products: Product[];
   viewAllHref?: string;
+  isFirst?: boolean;
 }
 
-export function ProductSection({ title, products, viewAllHref }: ProductSectionProps) {
+export function ProductSection({ title, products, viewAllHref, isFirst = false }: ProductSectionProps) {
   if (products.length === 0) return null;
 
   return (
-    <section className="bg-white py-6">
+    <section className={`bg-white py-6 ${!isFirst ? 'border-t border-border-gray' : ''}`}>
       <div className="mx-auto max-w-7xl px-4">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-extrabold text-navy md:text-2xl">{title}</h2>

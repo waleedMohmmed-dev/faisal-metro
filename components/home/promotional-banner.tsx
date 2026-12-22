@@ -1,16 +1,16 @@
-import { CheckCircle2, Truck } from "lucide-react";
+import { Clock, Truck } from "lucide-react";
 
 export function PromotionalBanner() {
   return (
-    <section className="bg-white px-3 pb-3 pt-2 sm:px-5">
-      <div className="mx-auto flex max-w-7xl items-center justify-between rounded-[18px] border-2 border-[#30343d] bg-white px-3 py-2.5 shadow-[0_2px_0_rgba(0,0,0,0.03)]">
+    <section className="bg-white border-b border-border-gray px-3 pb-3 pt-2 sm:px-5">
+      <div className="mx-auto flex max-w-7xl flex-col gap-2 rounded-[18px] border-2 border-[#30343d] bg-white px-4 py-3 shadow-[0_2px_0_rgba(0,0,0,0.03)] sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-2.5">
         <div className="flex items-center gap-2">
-          <Truck className="h-7 w-7 text-[#f3a20c]" />
-          <span className="text-sm font-extrabold text-navy sm:text-base">توصيل مجاني على طلبك</span>
+          <Truck className="h-6 w-6 text-[#f3a20c] sm:h-7 sm:w-7" />
+          <span className="text-sm font-extrabold text-navy sm:text-base">التوصيل مجاني عند الطلب بـ 1000 جنيه</span>
         </div>
-        <div className="flex items-center gap-1.5">
-          <span className="text-sm font-bold text-navy sm:text-base">تم استخدامه</span>
-          <CheckCircle2 className="h-6 w-6 fill-[#0d9b61] text-white" />
+        <div className="flex items-center gap-2">
+          <Clock className="h-5 w-5 text-[#1261b9] sm:h-6 sm:w-6" />
+          <span className="text-sm font-bold text-navy sm:text-base">مدة توصيل الأوردر من 20 إلى 30 دقيقة</span>
         </div>
       </div>
     </section>

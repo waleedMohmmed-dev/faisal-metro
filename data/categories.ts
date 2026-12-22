@@ -9,6 +9,13 @@ export const categories: Category[] = [
     image: "/images/categories/offers.png",
   },
   {
+    id: "cat-dairy-eggs",
+    slug: "dairy-eggs",
+    name: "منتجات الألبان والبيض",
+    description: "أجود أنواع منتجات الألبان والبيض الطازج.",
+    image: "/images/categories/dairy.png",
+  },
+  {
     id: "cat-fruits-vegetables",
     slug: "fruits-vegetables",
     name: "الفواكه والخضروات",
@@ -35,13 +42,6 @@ export const categories: Category[] = [
     name: "جاهز للأكل",
     description: "وجبات جاهزة سريعة ولذيذة للعائلة.",
     image: "/images/categories/ready-to-eat.png",
-  },
-  {
-    id: "cat-dairy-eggs",
-    slug: "dairy-eggs",
-    name: "منتجات الألبان والبيض",
-    description: "أجود أنواع منتجات الألبان والبيض الطازج.",
-    image: "/images/categories/dairy.png",
   },
   {
     id: "cat-fresh-food",

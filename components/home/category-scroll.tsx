@@ -77,7 +77,7 @@ export function CategoryScroll() {
   };
 
   return (
-    <section className="bg-white py-4">
+    <section className="bg-white border-b border-border-gray py-4">
       <div className="mx-auto max-w-7xl px-3 sm:px-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-xl font-black text-navy md:text-2xl">

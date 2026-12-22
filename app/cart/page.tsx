@@ -6,6 +6,7 @@ import { useCart } from "@/context/cart-context";
 import { CartItemRow } from "@/components/cart/cart-item";
 import { CartSummary } from "@/components/cart/cart-summary";
 import { WhatsAppOrderButton } from "@/components/cart/whatsapp-order-button";
+import { WhatsAppGroupBanner } from "@/components/home/whatsapp-group-banner";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 
@@ -78,6 +79,7 @@ export default function CartPage() {
               <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
                 <CartSummary />
                 <WhatsAppOrderButton />
+                <WhatsAppGroupBanner />
                 <p className="text-center text-xs text-brand-gray">
                   عند الضغط على إتمام الطلب، سيتم فتح واتساب مع ملخص الطلب لمراجعته قبل الإرسال.
                 </p>

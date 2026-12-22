@@ -100,6 +100,15 @@ export function Footer() {
               <span>{siteInfo.workingHours}</span>
             </div>
             <a
+              href="https://chat.whatsapp.com/FZWKkRyuI0a71Jxk09dh0W?s=sw&p=i&iam=2"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-3 py-1.5 text-sm font-bold text-white hover:bg-[#128C7E]"
+            >
+              <MessageCircle className="h-4 w-4" />
+              انضم لجروب مترو الفيصل
+            </a>
+            <a
               href={siteInfo.facebook}
               target="_blank"
               rel="noopener noreferrer"
