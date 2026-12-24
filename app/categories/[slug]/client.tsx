@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, Home } from "lucide-react";
-import { getCategoryBySlug } from "@/data/categories";
-import { getOnSale, getProductsByCategory } from "@/data/products";
+import type { Category } from "@/types/category";
+import type { Product } from "@/types/product";
 import { ProductGrid } from "@/components/products/product-grid";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -13,21 +13,13 @@ type SortOption = "default" | "price-asc" | "price-desc" | "name";
 
 interface CategoryPageClientProps {
   slug: string;
-  notFound?: boolean;
+  category: Category;
+  products: Product[];
 }
 
-export function CategoryPageClient({ slug, notFound }: CategoryPageClientProps) {
-  const category = notFound ? null : getCategoryBySlug(slug);
+export function CategoryPageClient({ category, products }: CategoryPageClientProps) {
   const [sort, setSort] = useState<SortOption>("default");
-  const allProducts = useMemo(
-    () =>
-      category
-        ? category.slug === "offers"
-          ? getOnSale()
-          : getProductsByCategory(category.id)
-        : [],
-    [category]
-  );
+  const allProducts = products;
   const sortedProducts = useMemo(() => {
     const copy = [...allProducts];
     switch (sort) {
@@ -41,25 +33,6 @@ export function CategoryPageClient({ slug, notFound }: CategoryPageClientProps) 
         return copy;
     }
   }, [allProducts, sort]);
-
-  if (!category) {
-    return (
-      <>
-        <Header />
-        <main className="flex min-h-screen flex-col items-center justify-center bg-soft-gray p-4 text-center">
-          <h1 className="mb-2 text-2xl font-extrabold text-navy">الفئة غير موجودة</h1>
-          <p className="mb-4 text-brand-gray">عذراً، الفئة المطلوبة غير متوفرة.</p>
-          <Link
-            href="/"
-            className="rounded-lg bg-navy px-4 py-2 text-sm font-bold text-white"
-          >
-            العودة للرئيسية
-          </Link>
-        </main>
-        <Footer />
-      </>
-    );
-  }
 
   return (
     <>
@@ -109,7 +82,7 @@ export function CategoryPageClient({ slug, notFound }: CategoryPageClientProps) 
             <ProductGrid products={sortedProducts} />
           ) : (
             <p className="rounded-xl bg-white p-6 text-center text-brand-gray">
-              لا توجد منتجات متاحة في هذه الفئة حالياً.
+              لا توجد منتجات متاحة في هذه الفئة حاليا.
             </p>
           )}
         </div>

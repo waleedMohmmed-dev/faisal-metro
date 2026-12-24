@@ -4,7 +4,8 @@ import { Suspense, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search as SearchIcon, X } from "lucide-react";
-import { searchProducts } from "@/data/products";
+import { useCatalog } from "@/context/catalog-context";
+import { searchProducts } from "@/lib/catalog-search";
 import { ProductGrid } from "@/components/products/product-grid";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -16,10 +17,11 @@ function SearchContent() {
 }
 
 function SearchResults({ initialQuery }: { initialQuery: string }) {
+  const { products } = useCatalog();
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
 
-  const results = useMemo(() => searchProducts(query), [query]);
+  const results = useMemo(() => searchProducts(products, query), [products, query]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();

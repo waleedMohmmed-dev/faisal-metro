@@ -1,19 +1,26 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
-import { categories } from "@/data/categories";
-import { getProductsByCategory } from "@/data/products";
+import { getCategories, getAllProducts } from "@/lib/catalog";
+import { countByCategory, isCategoryVisible } from "@/lib/catalog-search";
 
 export const metadata: Metadata = {
   title: "جميع الفئات",
   description: "تصفح جميع فئات المنتجات في مترو الفيصل.",
 };
 
-export default function CategoriesPage() {
-  const availableCategories = categories.filter(
-    (category) =>
-      category.slug === "offers" || getProductsByCategory(category.id).length > 0
+export default async function CategoriesPage() {
+  "use cache";
+  cacheLife("minutes");
+  const [categories, products] = await Promise.all([
+    getCategories(),
+    getAllProducts(),
+  ]);
+  const counts = countByCategory(products);
+  const availableCategories = categories.filter((category) =>
+    isCategoryVisible(category, counts)
   );
 
   return (

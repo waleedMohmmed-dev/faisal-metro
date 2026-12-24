@@ -5,11 +5,12 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import type { CartItem, CartProduct, Product } from "@/types/product";
-import { products } from "@/data/products";
+import { useCatalog } from "@/context/catalog-context";
 
 interface CartContextValue {
   items: CartItem[];
@@ -30,7 +31,10 @@ const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 const STORAGE_KEY = "metro-el-faisal-cart";
 
-function parseCartItems(stored: string | null): CartItem[] {
+function parseCartItems(
+  stored: string | null,
+  validProductIds: Set<string>
+): CartItem[] {
   if (!stored) return [];
 
   const parsed: unknown = JSON.parse(stored);
@@ -38,14 +42,13 @@ function parseCartItems(stored: string | null): CartItem[] {
     throw new TypeError("Stored cart must be an array.");
   }
 
-  const productIds = new Set(products.map((product) => product.id));
   const validItems = parsed.filter(
     (item): item is CartItem =>
       typeof item === "object" &&
       item !== null &&
       "productId" in item &&
       typeof item.productId === "string" &&
-      productIds.has(item.productId) &&
+      validProductIds.has(item.productId) &&
       "quantity" in item &&
       typeof item.quantity === "number" &&
       Number.isSafeInteger(item.quantity) &&
@@ -60,15 +63,30 @@ function parseCartItems(stored: string | null): CartItem[] {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { products } = useCatalog();
   const [items, setItems] = useState<CartItem[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
+  // localStorage is restored exactly once, when the catalog first arrives.
+  // Later catalog updates must not re-read storage and clobber the cart.
+  const didRestore = useRef(false);
+
+  const validProductIds = useMemo(
+    () => new Set(products.map((product) => product.id)),
+    [products]
+  );
+  const productById = useMemo(
+    () => new Map(products.map((product) => [product.id, product] as const)),
+    [products]
+  );
 
   useEffect(() => {
+    if (didRestore.current) return;
+    didRestore.current = true;
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       // Cart storage is browser-only and must be restored after server rendering.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setItems(parseCartItems(stored));
+      setItems(parseCartItems(stored, validProductIds));
     } catch (error) {
       console.error("Could not restore the saved cart.", error);
       try {
@@ -78,7 +96,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
     }
     setIsHydrated(true);
-  }, []);
+  }, [validProductIds]);
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -133,12 +151,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartProducts = useMemo(() => {
     return items
       .map((item) => {
-        const product = products.find((p) => p.id === item.productId);
+        const product = productById.get(item.productId);
         if (!product) return null;
         return { ...product, quantity: item.quantity };
       })
       .filter((p): p is CartProduct => p !== null);
-  }, [items]);
+  }, [items, productById]);
 
   const subtotal = useMemo(
     () =>

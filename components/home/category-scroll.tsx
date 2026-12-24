@@ -4,9 +4,13 @@ import { useRef, useState, type MouseEvent, type TouchEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { categories } from "@/data/categories";
-import { getProductsByCategory } from "@/data/products";
+import { useCatalog } from "@/context/catalog-context";
+import { countByCategory, isCategoryVisible } from "@/lib/catalog-search";
 
+// Preserved static product-photo map for the category strip tiles. These keep
+// the exact same images the storefront used before; category `image_url`
+// values in the DB are not duplicated here, and the existing Vercel-hosted
+// public/ image paths remain the source of truth.
 const categoryImages: Record<string, string> = {
   offers: "/images/products/juhayna-milk-full.png",
   "fruits-vegetables": "/images/products/apple.png",
@@ -23,9 +27,10 @@ const categoryImages: Record<string, string> = {
 };
 
 export function CategoryScroll() {
-  const availableCategories = categories.filter(
-    (category) =>
-      category.slug === "offers" || getProductsByCategory(category.id).length > 0
+  const { products, categories } = useCatalog();
+  const counts = countByCategory(products);
+  const availableCategories = categories.filter((category) =>
+    isCategoryVisible(category, counts)
   );
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -122,10 +127,12 @@ export function CategoryScroll() {
             onTouchMove={handleTouchMove}
           >
             {availableCategories.map((category) => {
-              const image =
-                categoryImages[category.slug] ??
-                getProductsByCategory(category.id).find((product) => product.image)
-                  ?.image;
+              const image = category.image?.startsWith("http")
+                ? category.image
+                : (categoryImages[category.slug] ??
+                  (category.image || undefined) ??
+                  products.find((product) => product.categoryId === category.id && product.image)
+                    ?.image);
 
               return (
                 <Link

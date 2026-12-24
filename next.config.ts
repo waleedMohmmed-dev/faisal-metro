@@ -29,6 +29,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "edita.com.eg",
       },
+      {
+        protocol: "https",
+        hostname: "xrawolclddupqevohtbc.supabase.co",
+      },
     ],
   },
   turbopack: {

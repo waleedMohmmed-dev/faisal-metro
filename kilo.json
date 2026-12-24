@@ -1,0 +1,16 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "mcp": {
+    "supabase": {
+      "type": "remote",
+      "url": "https://<YOUR_SUPABASE_PROJECT_REF>.supabase.co/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_SUPABASE_SERVICE_ROLE_KEY>"
+      },
+      "enabled": true
+    }
+  },
+  "permission": {
+    "supabase_*": "ask"
+  }
+}

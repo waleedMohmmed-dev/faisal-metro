@@ -1,7 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
+import { useSettings } from "@/context/settings-context";
 
 export function WhatsAppGroupBanner() {
+  const settings = useSettings();
+
   return (
     <section className="@container bg-white border-b border-border-gray px-3 py-4 sm:px-5">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 rounded-2xl border-2 border-[#25D366] bg-gradient-to-l from-[#25D366]/10 to-[#128C7E]/10 px-4 py-4 shadow-sm sm:px-6 sm:py-5 @sm:flex-row @sm:items-center @sm:justify-between @sm:gap-4">
@@ -19,7 +24,7 @@ export function WhatsAppGroupBanner() {
           </div>
         </div>
         <Link
-          href="https://chat.whatsapp.com/FZWKkRyuI0a71Jxk09dh0W?s=sw&p=i&iam=2"
+          href={settings.whatsappGroupUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="flex shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#128C7E] sm:px-5 sm:py-3 sm:text-base @sm:self-auto"

@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { Tajawal } from "next/font/google";
 import { Toaster } from "sonner";
 import { Analytics } from "@vercel/analytics/react";
+import { CatalogProvider } from "@/context/catalog-context";
 import { CartProvider } from "@/context/cart-context";
+import { SettingsProvider } from "@/context/settings-context";
+import { getCategories, getAllProducts } from "@/lib/catalog";
+import { getPublicStoreSettings } from "@/lib/store-settings";
 import { siteInfo } from "@/data/site-info";
 import "./globals.css";
 
@@ -28,7 +33,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  "use cache";
+  cacheLife("minutes");
+  const [products, categories, settings] = await Promise.all([
+    getAllProducts().catch(() => []),
+    getCategories().catch(() => []),
+    getPublicStoreSettings(),
+  ]);
+
   return (
     <html
       lang="ar"
@@ -36,20 +49,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${tajawal.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-white text-navy">
-        <CartProvider>
-          {children}
-          <Toaster
-            position="top-center"
-            dir="rtl"
-            toastOptions={{
-              style: {
-                background: "#03327D",
-                color: "#FFFFFF",
-                fontFamily: "var(--font-tajawal)",
-              },
-            }}
-          />
-        </CartProvider>
+        <SettingsProvider settings={settings}>
+          <CatalogProvider products={products} categories={categories}>
+            <CartProvider>
+              {children}
+              <Toaster
+                position="top-center"
+                dir="rtl"
+                toastOptions={{
+                  style: {
+                    background: "#03327D",
+                    color: "#FFFFFF",
+                    fontFamily: "var(--font-tajawal)",
+                  },
+                }}
+              />
+            </CartProvider>
+          </CatalogProvider>
+        </SettingsProvider>
         <Analytics />
       </body>
     </html>

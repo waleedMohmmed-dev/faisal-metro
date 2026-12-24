@@ -4,8 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, Home, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
-import { getProductBySlug, getProductsByCategory } from "@/data/products";
-import { getCategoryById } from "@/data/categories";
+import type { Category } from "@/types/category";
+import type { Product } from "@/types/product";
 import { formatPrice } from "@/lib/format-price";
 import { useCart } from "@/context/cart-context";
 import { SmartImage } from "@/components/ui/smart-image";
@@ -17,38 +17,19 @@ import { Badge } from "@/components/ui/badge";
 
 interface ProductDetailsClientProps {
   slug: string;
-  notFound?: boolean;
+  product: Product;
+  category?: Category;
+  relatedProducts: Product[];
 }
 
-export function ProductDetailsClient({ slug, notFound }: ProductDetailsClientProps) {
-  const product = notFound ? null : getProductBySlug(slug);
+export function ProductDetailsClient({
+  product,
+  category,
+  relatedProducts,
+}: ProductDetailsClientProps) {
   const { addToCart, increaseQuantity, decreaseQuantity, getQuantity } = useCart();
   const [selectedQty, setSelectedQty] = useState(1);
-
-  if (!product) {
-    return (
-      <>
-        <Header />
-        <main className="flex min-h-screen flex-col items-center justify-center bg-soft-gray p-4 text-center">
-          <h1 className="mb-2 text-2xl font-extrabold text-navy">المنتج غير موجود</h1>
-          <p className="mb-4 text-brand-gray">عذراً، المنتج المطلوب غير متوفر.</p>
-          <Link
-            href="/"
-            className="rounded-lg bg-navy px-4 py-2 text-sm font-bold text-white"
-          >
-            العودة للرئيسية
-          </Link>
-        </main>
-        <Footer />
-      </>
-    );
-  }
-
-  const category = getCategoryById(product.categoryId);
   const cartQty = getQuantity(product.id);
-  const relatedProducts = getProductsByCategory(product.categoryId)
-    .filter((p) => p.id !== product.id)
-    .slice(0, 8);
 
   const handleAdd = () => {
     for (let i = 0; i < selectedQty; i++) {

@@ -1,25 +1,13 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
-import { getCategoryBySlug, categories } from "@/data/categories";
+import { getCategoryBySlug, getAllProducts } from "@/lib/catalog";
+import { getOnSaleList } from "@/lib/catalog-search";
 import { CategoryPageClient } from "./client";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
-}
-
-export function generateStaticParams() {
-  return categories.map((c) => ({ slug: c.slug }));
-}
-
-export async function generateMetadata({
-  params,
-}: CategoryPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const category = getCategoryBySlug(slug);
-
-  return category
-    ? { title: category.name, description: category.description }
-    : { title: "الفئة غير موجودة" };
 }
 
 export default function CategoryPage({ params }: CategoryPageProps) {
@@ -30,13 +18,34 @@ export default function CategoryPage({ params }: CategoryPageProps) {
   );
 }
 
-async function CategoryPageContent({ params }: CategoryPageProps) {
+export async function generateMetadata({
+  params,
+}: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = getCategoryBySlug(slug);
+  const category = await getCategoryBySlug(slug);
+
+  return category
+    ? { title: category.name, description: category.description }
+    : { title: "الفئة غير موجودة" };
+}
+
+async function CategoryPageContent({ params }: CategoryPageProps) {
+  "use cache";
+  cacheLife("minutes");
+  const { slug } = await params;
+  const [category, products] = await Promise.all([
+    getCategoryBySlug(slug),
+    getAllProducts(),
+  ]);
 
   if (!category) {
-    return <CategoryPageClient slug={slug} notFound />;
+    notFound();
   }
 
-  return <CategoryPageClient slug={slug} />;
+  const categoryProducts =
+    category.slug === "offers"
+      ? getOnSaleList(products)
+      : products.filter((p) => p.categoryId === category.id);
+
+  return <CategoryPageClient slug={slug} category={category} products={categoryProducts} />;
 }

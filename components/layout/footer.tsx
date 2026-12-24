@@ -1,12 +1,17 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { Phone, MapPin, Clock, ExternalLink, MessageCircle } from "lucide-react";
 import { siteInfo } from "@/data/site-info";
-import { categories } from "@/data/categories";
+import { useCatalog } from "@/context/catalog-context";
+import { useSettings } from "@/context/settings-context";
 
 const CURRENT_YEAR = "2026";
 
 export function Footer() {
+  const { categories } = useCatalog();
+  const settings = useSettings();
   const mainCategories = categories.slice(0, 6);
 
   return (
@@ -63,44 +68,44 @@ export function Footer() {
             <h3 className="mb-4 text-base font-bold text-white">تواصل معنا</h3>
             <div className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-white/70" />
-              <span>{siteInfo.address}</span>
+              <span>{settings.address}</span>
             </div>
             <div className="flex items-center gap-2">
               <Phone className="h-4 w-4 shrink-0 text-white/70" />
-              <a href={`tel:${siteInfo.landline}`} className="hover:text-white" dir="ltr">
-                {siteInfo.landline}
+              <a href={`tel:${settings.landline}`} className="hover:text-white" dir="ltr">
+                {settings.landline}
               </a>
             </div>
             <div className="flex items-center gap-2">
               <MessageCircle className="h-4 w-4 shrink-0 text-white/70" />
               <a
-                href={`https://wa.me/20${siteInfo.whatsappPrimary.slice(1)}`}
+                href={`https://wa.me/20${settings.whatsappNumbers.primary.number.slice(1)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-white"
                 dir="ltr"
               >
-                {siteInfo.whatsappPrimary}
+                {settings.whatsappNumbers.primary.number}
               </a>
             </div>
             <div className="flex items-center gap-2">
               <MessageCircle className="h-4 w-4 shrink-0 text-white/70" />
               <a
-                href={`https://wa.me/20${siteInfo.whatsappSecondary.slice(1)}`}
+                href={`https://wa.me/20${settings.whatsappNumbers.secondary.number.slice(1)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-white"
                 dir="ltr"
               >
-                {siteInfo.whatsappSecondary}
+                {settings.whatsappNumbers.secondary.number}
               </a>
             </div>
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 shrink-0 text-white/70" />
-              <span>{siteInfo.workingHours}</span>
+              <span>{settings.workingHours}</span>
             </div>
             <a
-              href="https://chat.whatsapp.com/FZWKkRyuI0a71Jxk09dh0W?s=sw&p=i&iam=2"
+              href={settings.whatsappGroupUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-3 py-1.5 text-sm font-bold text-white hover:bg-[#128C7E]"
@@ -109,7 +114,7 @@ export function Footer() {
               انضم لجروب مترو الفيصل
             </a>
             <a
-              href={siteInfo.facebook}
+              href={settings.facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-sm hover:bg-white/20"
