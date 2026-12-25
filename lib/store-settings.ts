@@ -13,6 +13,7 @@
 
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { siteInfo } from "@/data/site-info";
+import { normalizeWhatsAppNumber } from "@/lib/whatsapp";
 import { unstable_cache } from "next/cache";
 
 export interface WhatsAppNumber {
@@ -51,19 +52,30 @@ function asString(value: unknown, field: string): string {
   return "";
 }
 
-/** Safely read a nested field from an object value, defaulting to a fallback. */
-function nested(value: unknown, key: string, fallback: string): string {
+/** Safely read a named string field from an object value. */
+function readField(value: unknown, field: string): string {
   if (value && typeof value === "object") {
     const obj = value as Record<string, unknown>;
-    const child = obj[key];
-    if (child && typeof child === "object") {
-      const obj2 = child as Record<string, unknown>;
-      for (const v of Object.values(obj2)) {
-        if (typeof v === "string") return v;
-      }
-    }
+    if (typeof obj[field] === "string") return obj[field] as string;
   }
-  return fallback;
+  return "";
+}
+
+/** Parse one WhatsApp entry ({ label, number, international }) with a fallback. */
+function parseWhatsAppEntry(
+  raw: unknown,
+  fallback: WhatsAppNumber
+): WhatsAppNumber {
+  const number = readField(raw, "number").trim() || fallback.number;
+  const international =
+    normalizeWhatsAppNumber(readField(raw, "international")) ||
+    normalizeWhatsAppNumber(number) ||
+    fallback.international;
+  return {
+    label: readField(raw, "label").trim() || fallback.label,
+    number,
+    international,
+  };
 }
 
 const FALLBACK_SETTINGS: PublicStoreSettings = {
@@ -72,12 +84,12 @@ const FALLBACK_SETTINGS: PublicStoreSettings = {
     primary: {
       label: "الرقم الرئيسي",
       number: siteInfo.whatsappPrimary,
-      international: `20${siteInfo.whatsappPrimary.slice(1)}`,
+      international: normalizeWhatsAppNumber(siteInfo.whatsappPrimary) ?? "",
     },
     secondary: {
       label: "الرقم الثانوي",
       number: siteInfo.whatsappSecondary,
-      international: `20${siteInfo.whatsappSecondary.slice(1)}`,
+      international: normalizeWhatsAppNumber(siteInfo.whatsappSecondary) ?? "",
     },
   },
   whatsappGroupUrl: "https://chat.whatsapp.com/FZWKkRyuI0a71Jxk09dh0W?s=sw&p=i&iam=2",
@@ -117,34 +129,22 @@ export const getPublicStoreSettings = unstable_cache(
         map[row.key] = row.value;
       }
 
+      const rawWhatsApp =
+        map.whatsapp_numbers && typeof map.whatsapp_numbers === "object"
+          ? (map.whatsapp_numbers as Record<string, unknown>)
+          : undefined;
+
       return {
         address: asString(map.store_address, "text") || FALLBACK_SETTINGS.address,
         whatsappNumbers: {
-          primary: {
-            label: nested(map.whatsapp_numbers, "primary", "الرقم الرئيسي") || FALLBACK_SETTINGS.whatsappNumbers.primary.label,
-            number:
-              nested(map.whatsapp_numbers, "primary", "") ||
-              (typeof map.whatsapp_numbers === "string" ? map.whatsapp_numbers : "") ||
-              FALLBACK_SETTINGS.whatsappNumbers.primary.number,
-            international:
-              nested(map.whatsapp_numbers, "primary", "") ||
-              `20${String(
-                (map.whatsapp_numbers as { primary?: { number?: string } } | undefined)?.primary?.number ??
-                  siteInfo.whatsappPrimary
-              ).slice(1)}`,
-          },
-          secondary: {
-            label: nested(map.whatsapp_numbers, "secondary", "الرقم الثانوي") || FALLBACK_SETTINGS.whatsappNumbers.secondary.label,
-            number:
-              nested(map.whatsapp_numbers, "secondary", "") ||
-              FALLBACK_SETTINGS.whatsappNumbers.secondary.number,
-            international:
-              nested(map.whatsapp_numbers, "secondary", "") ||
-              `20${String(
-                (map.whatsapp_numbers as { secondary?: { number?: string } } | undefined)?.secondary?.number ??
-                  siteInfo.whatsappSecondary
-              ).slice(1)}`,
-          },
+          primary: parseWhatsAppEntry(
+            rawWhatsApp?.primary,
+            FALLBACK_SETTINGS.whatsappNumbers.primary
+          ),
+          secondary: parseWhatsAppEntry(
+            rawWhatsApp?.secondary,
+            FALLBACK_SETTINGS.whatsappNumbers.secondary
+          ),
         },
         whatsappGroupUrl: asString(map.whatsapp_group_url, "url") || FALLBACK_SETTINGS.whatsappGroupUrl,
         facebookUrl: asString(map.facebook_url, "url") || FALLBACK_SETTINGS.facebookUrl,

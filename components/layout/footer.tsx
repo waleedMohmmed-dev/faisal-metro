@@ -6,6 +6,7 @@ import { Phone, MapPin, Clock, ExternalLink, MessageCircle } from "lucide-react"
 import { siteInfo } from "@/data/site-info";
 import { useCatalog } from "@/context/catalog-context";
 import { useSettings } from "@/context/settings-context";
+import { buildWhatsAppContactUrl } from "@/lib/whatsapp";
 
 const CURRENT_YEAR = "2026";
 
@@ -13,6 +14,14 @@ export function Footer() {
   const { categories } = useCatalog();
   const settings = useSettings();
   const mainCategories = categories.slice(0, 6);
+  const primaryWa = settings.whatsappNumbers.primary;
+  const secondaryWa = settings.whatsappNumbers.secondary;
+  const primaryWaHref = buildWhatsAppContactUrl(
+    primaryWa.international || primaryWa.number
+  );
+  const secondaryWaHref = buildWhatsAppContactUrl(
+    secondaryWa.international || secondaryWa.number
+  );
 
   return (
     <footer className="mt-auto bg-navy text-white">
@@ -76,30 +85,34 @@ export function Footer() {
                 {settings.landline}
               </a>
             </div>
-            <div className="flex items-center gap-2">
-              <MessageCircle className="h-4 w-4 shrink-0 text-white/70" />
-              <a
-                href={`https://wa.me/20${settings.whatsappNumbers.primary.number.slice(1)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-white"
-                dir="ltr"
-              >
-                {settings.whatsappNumbers.primary.number}
-              </a>
-            </div>
-            <div className="flex items-center gap-2">
-              <MessageCircle className="h-4 w-4 shrink-0 text-white/70" />
-              <a
-                href={`https://wa.me/20${settings.whatsappNumbers.secondary.number.slice(1)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-white"
-                dir="ltr"
-              >
-                {settings.whatsappNumbers.secondary.number}
-              </a>
-            </div>
+            {primaryWaHref && (
+              <div className="flex items-center gap-2">
+                <MessageCircle className="h-4 w-4 shrink-0 text-white/70" />
+                <a
+                  href={primaryWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white"
+                  dir="ltr"
+                >
+                  {primaryWa.number}
+                </a>
+              </div>
+            )}
+            {secondaryWaHref && (
+              <div className="flex items-center gap-2">
+                <MessageCircle className="h-4 w-4 shrink-0 text-white/70" />
+                <a
+                  href={secondaryWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white"
+                  dir="ltr"
+                >
+                  {secondaryWa.number}
+                </a>
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 shrink-0 text-white/70" />
               <span>{settings.workingHours}</span>

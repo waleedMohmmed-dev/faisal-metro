@@ -3,12 +3,14 @@
 import { useState, type FormEvent } from "react";
 import { MessageCircle, Loader2, AlertCircle } from "lucide-react";
 import { useCart } from "@/context/cart-context";
-import { buildOrderMessage, buildWhatsAppUrl, WHATSAPP_NUMBERS, type OrderPriceChange } from "@/lib/whatsapp";
+import { useSettings } from "@/context/settings-context";
+import { buildOrderMessage, buildWhatsAppUrl, type OrderPriceChange } from "@/lib/whatsapp";
 import { formatPrice } from "@/lib/format-price";
 import { toast } from "sonner";
 
 export function WhatsAppOrderButton() {
   const { cartProducts, clearCart } = useCart();
+  const settings = useSettings();
   const [modalOpen, setModalOpen] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -40,8 +42,8 @@ export function WhatsAppOrderButton() {
     const trimmedName = name.trim();
     const trimmedPhone = phone.trim();
 
-    if (trimmedName.length < 2) {
-      setErrorMsg("يرجى إدخال اسم صحيح (حرفين على الأقل)");
+    if (trimmedName.length < 2 || trimmedName.length > 80) {
+      setErrorMsg("يرجى إدخال اسم صحيح (حرفين على الأقل و80 حرفاً كحد أقصى)");
       return;
     }
 
@@ -71,35 +73,60 @@ export function WhatsAppOrderButton() {
         }),
       });
 
-      const data = await res.json();
+      let data: Record<string, unknown> = {};
+      try {
+        data = (await res.json()) as Record<string, unknown>;
+      } catch {
+        data = {};
+      }
 
       if (!res.ok) {
         if (data.error === "PRICE_CHANGED") {
-          setPriceChanges(data.priceChanges);
-          setErrorMsg(data.message);
+          setPriceChanges((data.priceChanges as OrderPriceChange[]) ?? null);
+          setErrorMsg(
+            (data.message as string) ||
+              "تغيرت أسعار بعض المنتجات، يرجى مراجعة الأسعار الجديدة"
+          );
         } else {
-          setErrorMsg(data.message || data.error || "حدث خطأ أثناء حفظ الطلب");
+          setErrorMsg(
+            (data.message as string) ||
+              (data.error as string) ||
+              "حدث خطأ أثناء حفظ الطلب"
+          );
         }
         setIsSubmitting(false);
         return;
       }
 
-      // Success
+      // Success — clear the cart, then redirect to WhatsApp with the saved order.
+      const msg = buildOrderMessage(
+        String(data.orderNumber),
+        String(data.customerName),
+        String(data.customerPhone),
+        (data.items as Parameters<typeof buildOrderMessage>[3]) ?? [],
+        Number(data.productSubtotal),
+        data.customerNotes ? String(data.customerNotes) : undefined
+      );
+
+      const primary = settings.whatsappNumbers.primary;
+      const secondary = settings.whatsappNumbers.secondary;
+      const waUrl =
+        buildWhatsAppUrl(primary.international || primary.number, msg) ??
+        buildWhatsAppUrl(secondary.international || secondary.number, msg);
+
       toast.success(`تم حفظ الطلب رقم ${data.orderNumber} بنجاح!`);
       clearCart();
       setModalOpen(false);
 
-      // Open WhatsApp with primary number (default)
-      const msg = buildOrderMessage(
-        data.orderNumber,
-        data.customerName,
-        data.customerPhone,
-        data.items,
-        data.productSubtotal,
-        data.customerNotes
-      );
-      const waUrl = buildWhatsAppUrl(WHATSAPP_NUMBERS[0].international, msg);
-      window.open(waUrl, "_blank", "noopener,noreferrer");
+      if (!waUrl) {
+        setIsSubmitting(false);
+        toast.error(
+          "تم حفظ الطلب، لكن رقم واتساب المتجر غير صالح. يرجى التواصل مع المتجر مباشرة."
+        );
+        return;
+      }
+
+      window.location.assign(waUrl);
     } catch (err) {
       console.error("Checkout error:", err);
       setErrorMsg("تعذر الاتصال بالخادم، يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.");
@@ -134,14 +161,23 @@ export function WhatsAppOrderButton() {
                 <div className="flex-1">
                   <p className="font-bold">{errorMsg}</p>
                   {priceChanges && priceChanges.length > 0 && (
-                    <ul className="mt-2 space-y-1 text-xs">
-                      {priceChanges.map((pc) => (
-                        <li key={pc.productId}>
-                          {pc.productName}: السعر السابق {formatPrice(pc.oldPrice)} ← السعر الحالي{" "}
-                          <strong>{formatPrice(pc.newPrice)}</strong>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="mt-2 space-y-2 text-xs">
+                      <ul className="space-y-1">
+                        {priceChanges.map((pc) => (
+                          <li key={pc.productId}>
+                            {pc.productName}: السعر السابق {formatPrice(pc.oldPrice)} ← السعر الحالي{" "}
+                            <strong>{formatPrice(pc.newPrice)}</strong>
+                          </li>
+                        ))}
+                      </ul>
+                      <button
+                        type="button"
+                        onClick={() => window.location.reload()}
+                        className="rounded-lg bg-red-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-800"
+                      >
+                        تحديث الصفحة للأسعار الجديدة
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
@@ -156,6 +192,7 @@ export function WhatsAppOrderButton() {
                   id="customer-name"
                   type="text"
                   required
+                  maxLength={80}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="مثال: أحمد محمد"
