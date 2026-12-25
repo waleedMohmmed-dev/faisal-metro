@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
-import { Search, ShoppingCart } from "lucide-react";
+import { Search, ShoppingCart, ShieldCheck } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { siteInfo } from "@/data/site-info";
 
@@ -44,6 +44,15 @@ export function Header() {
             aria-label="ابحث في مترو ماركت"
           />
         </form>
+
+        <Link
+          href="/admin"
+          className="flex h-12 shrink-0 items-center gap-1.5 rounded-full border-2 border-border-gray bg-white px-3 text-xs font-bold text-navy transition-colors hover:border-navy"
+          aria-label="ادمن بانل"
+        >
+          <ShieldCheck className="h-4 w-4" />
+          <span className="max-sm:hidden">Admin Panel</span>
+        </Link>
 
         <Link
           href="/cart"
