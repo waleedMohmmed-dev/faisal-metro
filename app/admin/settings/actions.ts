@@ -77,7 +77,7 @@ function validateValue(key: SettingKey, value: unknown): string | null {
       if (!url.trim()) return "رابط مجموعة الواتساب مطلوب.";
       try {
         const parsed = new URL(url);
-        if (!/^https?:\/\//i.test(parsed.protocol)) {
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
           return "رابط مجموعة الواتساب يجب أن يبدأ بـ http أو https.";
         }
         return null;
