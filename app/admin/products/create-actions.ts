@@ -2,6 +2,7 @@
 
 import { createSSRClient, authorizeAdmin } from "@/lib/supabase/ssr";
 import { updateTag, refresh } from "next/cache";
+import { generateProductSlug, resolveUniqueSlug, isSlugValid, isUniqueViolation } from "@/lib/product-slug";
 
 export async function createProduct(formData: FormData) {
   await authorizeAdmin();
@@ -21,14 +22,33 @@ export async function createProduct(formData: FormData) {
   const is_featured = formData.get("is_featured") === "on";
   const previous_price = formData.get("previous_price") ? Number(formData.get("previous_price")) : null;
   const sort_order = Number(formData.get("sort_order")) || 0;
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
   if (!name || !category_id || price <= 0) {
     return { success: false, error: "الرجاء ملء جميع الحقول المطلوبة." };
   }
 
+  // Generate new product ID and slug
+  const newId = crypto.randomUUID();
+  let slug = generateProductSlug(name, newId);
+
+  // Check for slug uniqueness against existing products
+  const { data: existingProducts } = await supabase
+    .from("products")
+    .select("slug")
+    .limit(1000);
+
+  if (existingProducts) {
+    const existingSlugs = existingProducts.map(p => p.slug);
+    slug = resolveUniqueSlug(slug, existingSlugs);
+  }
+
+  // Validate final slug
+  if (!isSlugValid(slug)) {
+    return { success: false, error: "تعذّر توليد معرّف صالح للمنتج. الرجاء إعادة المحاولة." };
+  }
+
   const { error } = await supabase.from("products").insert({
-    id: crypto.randomUUID(),
+    id: newId,
     name,
     slug,
     category_id,
@@ -47,6 +67,10 @@ export async function createProduct(formData: FormData) {
   });
 
   if (error) {
+    // Handle unique constraint violation
+    if (isUniqueViolation(error)) {
+      return { success: false, error: "يوجد منتج آخر بنفس المعرّف، حاول تغيير الاسم أو إعادة المحاولة." };
+    }
     return { success: false, error: `فشل إنشاء المنتج: ${error.message}` };
   }
 
@@ -73,10 +97,41 @@ export async function updateProduct(id: string, formData: FormData) {
   const is_featured = formData.get("is_featured") === "on";
   const previous_price = formData.get("previous_price") ? Number(formData.get("previous_price")) : null;
   const sort_order = Number(formData.get("sort_order")) || 0;
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
   if (!name || !category_id || price <= 0) {
     return { success: false, error: "الرجاء ملء جميع الحقول المطلوبة." };
+  }
+
+  // Get current product to preserve existing slug
+  const { data: current } = await supabase
+    .from("products")
+    .select("slug")
+    .eq("id", id)
+    .maybeSingle();
+
+  const existingSlug = (current?.slug ?? "").trim();
+  
+  // Use existing slug if valid, otherwise generate new one
+  let slug = existingSlug;
+  if (!isSlugValid(existingSlug)) {
+    slug = generateProductSlug(name, id);
+    
+    // Check for slug uniqueness against existing products (excluding current product)
+    const { data: existingProducts } = await supabase
+      .from("products")
+      .select("slug")
+      .neq("id", id)
+      .limit(1000);
+
+    if (existingProducts) {
+      const existingSlugs = existingProducts.map(p => p.slug);
+      slug = resolveUniqueSlug(slug, existingSlugs);
+    }
+
+    // Validate final slug
+    if (!isSlugValid(slug)) {
+      return { success: false, error: "تعذّر توليد معرّف صالح للمنتج. الرجاء إعادة المحاولة." };
+    }
   }
 
   const { error } = await supabase
@@ -102,6 +157,10 @@ export async function updateProduct(id: string, formData: FormData) {
     .eq("id", id);
 
   if (error) {
+    // Handle unique constraint violation
+    if (isUniqueViolation(error)) {
+      return { success: false, error: "يوجد منتج آخر بنفس المعرّف، حاول تغيير الاسم أو إعادة المحاولة." };
+    }
     return { success: false, error: `فشل تحديث المنتج: ${error.message}` };
   }
 
