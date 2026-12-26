@@ -7,25 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCatalog } from "@/context/catalog-context";
 import { countByCategory, isCategoryVisible } from "@/lib/catalog-search";
 
-// Preserved static product-photo map for the category strip tiles. These keep
-// the exact same images the storefront used before; category `image_url`
-// values in the DB are not duplicated here, and the existing Vercel-hosted
-// public/ image paths remain the source of truth.
-const categoryImages: Record<string, string> = {
-  offers: "/images/products/juhayna-milk-full.png",
-  "fruits-vegetables": "/images/products/apple.png",
-  bakery: "/images/products/edita-bake-rolz.png",
-  "meat-poultry-seafood": "/images/products/chicken.png",
-  "ready-to-eat": "/images/products/edita-molto-xxl.png",
-  "dairy-eggs": "/images/products/juhayna-yogurt-plain.png",
-  "fresh-food": "/images/products/cucumber.png",
-  beverages: "/images/products/almarai-juice-mango.png",
-  "ice-cream": "/images/products/edita-freska-vanilla.png",
-  "snacks-chocolate": "/images/products/edita-twinkies.png",
-  milk: "/images/products/almarai-milk-fresh.png",
-  "frozen-food": "/images/products/potato.png",
-};
-
+import { categoryImages } from "@/lib/category-images";
 export function CategoryScroll() {
   const { products, categories } = useCatalog();
   const counts = countByCategory(products);

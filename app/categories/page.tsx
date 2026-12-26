@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
+import Image from "next/image";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { getCategories, getAllProducts } from "@/lib/catalog";
 import { countByCategory, isCategoryVisible } from "@/lib/catalog-search";
+import { categoryImages } from "@/lib/category-images";
 
 export const metadata: Metadata = {
   title: "جميع الفئات",
@@ -33,23 +35,48 @@ export default async function CategoriesPage() {
             جميع الفئات
           </h1>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-            {availableCategories.map((category) => (
-              <Link
-                key={category.id}
-                href={`/categories/${category.slug}`}
-                className="flex flex-col items-center rounded-xl border border-border-gray bg-white p-3 text-center transition-shadow hover:shadow-md"
-              >
-                <span
-                  className="mb-2 flex aspect-square w-full items-center justify-center rounded-lg bg-soft-gray text-4xl font-extrabold text-brand-gray"
-                  aria-hidden="true"
+            {availableCategories.map((category) => {
+              const img = category.image?.startsWith("http")
+                ? category.image
+                : categoryImages[category.slug] ??
+                  category.image ??
+                  products.find(
+                    (p) => p.categoryId === category.id && p.image
+                  )?.image;
+
+              return (
+                <Link
+                  key={category.id}
+                  href={`/categories/${category.slug}`}
+                  className="flex flex-col items-center rounded-xl border border-border-gray bg-white p-3 text-center transition-shadow hover:shadow-md"
                 >
-                  {category.name.slice(0, 1)}
-                </span>
-                <span className="text-sm font-bold text-navy">
-                  {category.name}
-                </span>
-              </Link>
-            ))}
+                  {img ? (
+                    <div
+                      className="mb-2 flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-soft-gray"
+                      aria-hidden="true"
+                    >
+                      <Image
+                        src={img}
+                        alt=""
+                        fill
+                        sizes="(max-width: 639px) 50vw, (max-width: 767px) 33vw, (max-width: 1023px) 25vw, 16vw"
+                        className="object-contain p-3 sm:p-4"
+                      />
+                    </div>
+                  ) : (
+                    <span
+                      className="mb-2 flex aspect-square w-full items-center justify-center rounded-lg bg-soft-gray text-4xl font-extrabold text-brand-gray"
+                      aria-hidden="true"
+                    >
+                      {category.name.slice(0, 1)}
+                    </span>
+                  )}
+                  <span className="text-sm font-bold text-navy">
+                    {category.name}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </main>
