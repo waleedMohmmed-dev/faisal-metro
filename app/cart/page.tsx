@@ -9,6 +9,7 @@ import { WhatsAppOrderButton } from "@/components/cart/whatsapp-order-button";
 import { WhatsAppGroupBanner } from "@/components/home/whatsapp-group-banner";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { BottomNav } from "@/components/layout/bottom-nav";
 
 export default function CartPage() {
   const { cartProducts, itemCount, isHydrated, clearCart } = useCart();
@@ -17,7 +18,7 @@ export default function CartPage() {
     <>
       <Header />
       <main className="min-h-screen bg-soft-gray">
-        <div className="mx-auto max-w-7xl px-4 py-6">
+        <div className="mx-auto max-w-7xl px-4 py-6 pb-24 md:pb-6">
           <div className="mb-6 flex items-center justify-between gap-3">
             <h1 className="text-2xl font-extrabold text-navy">
               سلة التسوق
@@ -89,6 +90,7 @@ export default function CartPage() {
         </div>
       </main>
       <Footer />
+      <BottomNav />
     </>
   );
 }

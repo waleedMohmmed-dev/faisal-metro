@@ -3,6 +3,7 @@ import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { BottomNav } from "@/components/layout/bottom-nav";
 import { getCategories, getAllProducts } from "@/lib/catalog";
 import { countByCategory, isCategoryVisible } from "@/lib/catalog-search";
 
@@ -27,7 +28,7 @@ export default async function CategoriesPage() {
     <>
       <Header />
       <main className="min-h-screen bg-soft-gray">
-        <div className="mx-auto max-w-7xl px-4 py-6">
+        <div className="mx-auto max-w-7xl px-4 py-6 pb-24 md:pb-6">
           <h1 className="mb-5 text-2xl font-extrabold text-navy">
             جميع الفئات
           </h1>
@@ -53,6 +54,7 @@ export default async function CategoriesPage() {
         </div>
       </main>
       <Footer />
+      <BottomNav />
     </>
   );
 }

@@ -2,6 +2,7 @@ import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { BottomNav } from "@/components/layout/bottom-nav";
 import { CategoryScroll } from "@/components/home/category-scroll";
 import { PromotionalBanner } from "@/components/home/promotional-banner";
 import { PromotionalSlider } from "@/components/home/promotional-slider";
@@ -12,7 +13,7 @@ import { HomeCartBar } from "@/components/home/home-cart-bar";
 
 export default function HomePage() {
   return (
-    <div className="pb-14">
+    <div className="pb-24 md:pb-14">
       <Header />
       <main className="pb-14">
         <PromotionalSlider />
@@ -23,6 +24,7 @@ export default function HomePage() {
       </main>
       <HomeCartBar />
       <Footer />
+      <BottomNav />
     </div>
   );
 }

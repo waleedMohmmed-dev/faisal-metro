@@ -13,6 +13,7 @@ import { ProductQuantity } from "@/components/products/product-quantity";
 import { ProductCard } from "@/components/products/product-card";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { BottomNav } from "@/components/layout/bottom-nav";
 import { Badge } from "@/components/ui/badge";
 
 interface ProductDetailsClientProps {
@@ -42,7 +43,7 @@ export function ProductDetailsClient({
     <>
       <Header />
       <main className="min-h-screen bg-soft-gray">
-        <div className="mx-auto max-w-7xl px-4 py-6">
+        <div className="mx-auto max-w-7xl px-4 py-6 pb-24 md:pb-6">
           <nav
             className="mb-4 flex flex-wrap items-center gap-1 text-sm text-brand-gray"
             aria-label="مسار التنقل"
@@ -170,6 +171,7 @@ export function ProductDetailsClient({
         </div>
       </main>
       <Footer />
+      <BottomNav />
     </>
   );
 }

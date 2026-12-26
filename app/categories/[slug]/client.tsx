@@ -8,6 +8,7 @@ import type { Product } from "@/types/product";
 import { ProductGrid } from "@/components/products/product-grid";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { BottomNav } from "@/components/layout/bottom-nav";
 
 type SortOption = "default" | "price-asc" | "price-desc" | "name";
 
@@ -38,7 +39,7 @@ export function CategoryPageClient({ category, products }: CategoryPageClientPro
     <>
       <Header />
       <main className="min-h-screen bg-soft-gray">
-        <div className="mx-auto max-w-7xl px-4 py-6">
+        <div className="mx-auto max-w-7xl px-4 py-6 pb-24 md:pb-6">
           <nav
             className="mb-4 flex items-center gap-1 text-sm text-brand-gray"
             aria-label="مسار التنقل"
@@ -88,6 +89,7 @@ export function CategoryPageClient({ category, products }: CategoryPageClientPro
         </div>
       </main>
       <Footer />
+      <BottomNav />
     </>
   );
 }

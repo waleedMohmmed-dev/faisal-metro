@@ -9,6 +9,7 @@ import { searchProducts } from "@/lib/catalog-search";
 import { ProductGrid } from "@/components/products/product-grid";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { BottomNav } from "@/components/layout/bottom-nav";
 
 function SearchContent() {
   const searchParams = useSearchParams();
@@ -35,7 +36,7 @@ function SearchResults({ initialQuery }: { initialQuery: string }) {
 
   return (
     <main className="min-h-screen bg-soft-gray">
-      <div className="mx-auto max-w-7xl px-4 py-6">
+      <div className="mx-auto max-w-7xl px-4 py-6 pb-24 md:pb-6">
         <h1 className="mb-4 text-2xl font-extrabold text-navy">البحث</h1>
 
         <form onSubmit={handleSubmit} className="relative mb-6">
@@ -108,6 +109,7 @@ export default function SearchPage() {
         <SearchContent />
       </Suspense>
       <Footer />
+      <BottomNav />
     </>
   );
 }

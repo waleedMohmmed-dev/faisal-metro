@@ -11,7 +11,7 @@ export function HomeCartBar() {
   return (
     <Link
       href="/cart"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border-gray bg-white px-3 py-3 shadow-[0_-2px_10px_rgba(0,0,0,0.08)]"
+      className="fixed inset-x-0 bottom-0 z-50 hidden border-t border-border-gray bg-white px-3 py-3 shadow-[0_-2px_10px_rgba(0,0,0,0.08)] md:block"
       aria-label={`سلة التسوق، ${itemCount} منتجات، ${formatPrice(subtotal)}`}
     >
       <span className="mx-auto flex max-w-7xl items-center justify-between gap-3 text-sm font-extrabold text-navy">
